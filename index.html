@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سيكرت سانتا 🎅</title>
+<style>
+:root{--red:#d62839;--green:#17996b;--gold:#ffc83d;--bg:#fff6e6;--card:#ffffff;--text:#3a1f1f;--soft:#fde8e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10261c;--card:#1b3b2c;--text:#fff4e0;--soft:#4a2530;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10261c;--card:#1b3b2c;--text:#fff4e0;--soft:#4a2530;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;min-height:100vh;
+background-image:radial-gradient(circle at 10% 10%,rgba(214,40,57,.12),transparent 40%),radial-gradient(circle at 90% 90%,rgba(23,153,107,.15),transparent 40%)}
+header{background:repeating-linear-gradient(135deg,var(--red) 0 22px,#b81e2f 22px 44px);color:#fff;text-align:center;padding:22px 12px;border-bottom:6px solid var(--gold)}
+header h1{margin:0;font-size:clamp(1.6rem,6vw,2.4rem)}
+header p{margin:6px 0 0;opacity:.95}
+main{max-width:640px;margin:18px auto;padding:0 14px 40px}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,.12);border:2px solid var(--gold);margin-bottom:16px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tab{flex:1;min-width:90px;padding:10px;border:2px solid var(--green);background:transparent;color:var(--green);border-radius:999px;font:inherit;font-weight:700;cursor:pointer}
+.tab.on{background:var(--green);color:#fff}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:2px solid #e3c9a0;font:inherit;background:#fffdf8;color:#3a1f1f}
+textarea{min-height:110px;resize:vertical}
+button.main{margin-top:14px;width:100%;padding:13px;border:0;border-radius:999px;background:var(--red);color:#fff;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 4px 0 #9d1523}
+button.main:active{transform:translateY(3px);box-shadow:none}
+button.link{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer}
+.msg{background:var(--soft);border-right:6px solid var(--green);border-radius:12px;padding:12px;margin:10px 0;white-space:pre-wrap;word-break:break-word}
+.msg small{display:block;opacity:.7;margin-top:6px}
+.err{color:var(--red);font-weight:700;margin-top:10px;min-height:1.2em}
+.ok{color:var(--green);font-weight:700;margin-top:10px;min-height:1.2em}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:800}
+.snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.snow span{position:absolute;top:-30px;animation:fall linear infinite;opacity:.8}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.hide{display:none}
+.hint{font-size:.85rem;opacity:.75;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<header>
+<h1>🎄 سيكرت سانتا 🎅</h1>
+<p>ابعت رسالة لصاحبك… وهو عمره ما هيعرف مين بعتها! 🎁</p>
+</header>
+<main>
+<section id="auth" class="card">
+<div class="tabs"><button class="tab on" id="tLogin">دخول</button><button class="tab" id="tReg">حساب جديد</button></div>
+<label for="u">اسم المستخدم</label><input id="u" autocomplete="username" maxlength="20">
+<label for="p">الباسوورد</label><input id="p" type="password" autocomplete="current-password" maxlength="40">
+<button class="main" id="go">دخول 🎁</button>
+<div class="err" id="aerr"></div>
+</section>
+
+<section id="app" class="hide">
+<div class="card bar"><span id="hello"></span><button class="tab" style="flex:none;min-width:0;padding:6px 14px" id="out">خروج</button></div>
+<div class="tabs"><button class="tab on" data-v="send">✉️ ابعت</button><button class="tab" data-v="inbox">📥 وصلني <span id="cnt"></span></button><button class="tab" data-v="sent">📤 بعتّه</button><button class="tab" data-v="pw">🔑 الباسوورد</button></div>
+
+<div id="v-send" class="card">
+<label for="to">لمين؟</label><select id="to"></select>
+<label for="txt">رسالتك</label><textarea id="txt" maxlength="600" placeholder="اكتب رسالة حلوة أو تلميح عن الهدية… 🎅"></textarea>
+<label for="sig">الإمضاء (هيظهر تحت الرسالة)</label><select id="sig"><option value="Ana Secret Santa">🎅 Ana Secret Santa</option><option value="Ana Anonymous">🕶️ Ana Anonymous</option></select>
+<button class="main" id="send">ابعت بشكل سري 🤫</button>
+<div class="ok" id="sok"></div><div class="err" id="serr"></div>
+<div class="hint">اسمك مش بيتحفظ مع الرسالة خالص، فمحدش يقدر يعرف مين بعتها.</div>
+</div>
+<div id="v-inbox" class="card hide"><div id="inbox"></div></div>
+<div id="v-sent" class="card hide"><div id="sent"></div></div>
+<div id="v-pw" class="card hide">
+<label for="op">الباسوورد الحالي</label><input id="op" type="password" autocomplete="current-password" maxlength="40">
+<label for="np">الباسوورد الجديد</label><input id="np" type="password" autocomplete="new-password" maxlength="40">
+<button class="main" id="chg">غيّر الباسوورد 🔑</button>
+<div class="ok" id="pok"></div><div class="err" id="perr"></div>
+</div>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,doc as fDoc,getDoc,setDoc,updateDoc,collection as fCol,query,where as fWhere,onSnapshot as fSnap} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+// === الصق هنا إعدادات Firebase بتاعتك ===
+const firebaseConfig={apiKey:"AIzaSyAJSnVxGkwIJTG_fP96-YyJA-iG_AcVOWE",authDomain:"secret-santa-foreign.firebaseapp.com",projectId:"secret-santa-foreign",storageBucket:"secret-santa-foreign.firebasestorage.app",messagingSenderId:"299102500927",appId:"1:299102500927:web:ccdbdaa5b82f953df9a08a"};
+(function(){
+var $=function(i){return document.getElementById(i)};
+var db=null,uid=null,me=null,mode="login",accounts={},unsubs=[];
+// snow
+var sn=$("snow"),fl=["❄️","❅","🎄","⭐","🎁"];
+for(var i=0;i<22;i++){var s=document.createElement("span");s.textContent=fl[i%fl.length];s.style.left=(Math.random()*100)+"%";s.style.fontSize=(12+Math.random()*16)+"px";s.style.animationDuration=(8+Math.random()*10)+"s";s.style.animationDelay=(-Math.random()*12)+"s";sn.appendChild(s)}
+
+function hex(buf){return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}
+function nameId(n){return "u"+hex(new TextEncoder().encode(n.trim().toLowerCase()))}
+async function hash(salt,n,p){return hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(salt+"|"+n.trim().toLowerCase()+"|"+p)))}
+function rid(){return hex(crypto.getRandomValues(new Uint8Array(10)))}
+
+function setMode(m){mode=m;$("tLogin").classList.toggle("on",m==="login");$("tReg").classList.toggle("on",m==="reg");$("go").textContent=m==="login"?"دخول 🎁":"سجّل 🎄";$("aerr").textContent=""}
+$("tLogin").onclick=function(){setMode("login")};$("tReg").onclick=function(){setMode("reg")};
+
+async function auth(){
+  var err=$("aerr");err.textContent="";
+  if(!db){err.textContent="مفيش اتصال بقاعدة البيانات، راجع إعدادات Firebase.";return}
+  var n=$("u").value.trim(),p=$("p").value;
+  if(n.length<2||p.length<4){err.textContent="الاسم حرفين على الأقل والباسوورد 4 على الأقل.";return}
+  try{
+    var ref=db.doc("accounts/"+nameId(n)),snap=await ref.get();
+    if(mode==="reg"){
+      if(snap.exists){err.textContent="الاسم ده مستخدم، اختار غيره.";return}
+      var salt=rid();
+      await ref.set({name:n,salt:salt,hash:await hash(salt,n,p),createdAt:Date.now()});
+      enter(n);
+    }else{
+      if(!snap.exists){err.textContent="مفيش حساب بالاسم ده.";return}
+      var d=snap.data();
+      if(await hash(d.salt,n,p)!==d.hash){err.textContent="الباسوورد غلط.";return}
+      enter(d.name);
+    }
+  }catch(e){err.textContent="حصلت مشكلة، جرب تاني."}
+}
+$("go").onclick=auth;$("p").onkeydown=function(e){if(e.key==="Enter")auth()};
+
+function enter(name){
+  me={name:name,id:nameId(name)};
+  try{sessionStorage.setItem("ss_me",name)}catch(e){}
+  $("auth").classList.add("hide");$("app").classList.remove("hide");
+  $("hello").textContent="أهلاً "+name+" 🎅";
+  unsubs.push(db.collection("accounts").onSnapshot(function(q){
+    accounts={};q.docs.forEach(function(d){accounts[d.id]=d.data().name});drawTo()
+  }));
+  unsubs.push(db.collection("messages").where("toId","==",me.id).onSnapshot(function(q){
+    var arr=q.docs.map(function(d){return d.data()}).sort(function(a,b){return b.ts-a.ts});
+    var box=$("inbox");box.textContent="";
+    $("cnt").textContent=arr.length?"("+arr.length+")":"";
+    if(!arr.length){box.textContent="لسه مفيش رسايل… استنى سانتا 🎅";return}
+    arr.forEach(function(m){box.appendChild(card(m.text,"من: شخص سري 🤫 · "+fmt(m.ts),m.sig))})
+  }));
+  drawSent();
+}
+function drawSent(){
+  var arr=[];try{arr=JSON.parse(localStorage.getItem("ss_sent_"+me.id)||"[]")}catch(e){}
+  arr.sort(function(a,b){return b.ts-a.ts});var box=$("sent");box.textContent="";
+  if(!arr.length){box.textContent="لسه ما بعتّش حاجة من الجهاز ده.";return}
+  arr.forEach(function(m){box.appendChild(card(m.text,"إلى: "+m.toName+" · "+fmt(m.ts),m.sig))})
+}
+function card(t,meta,sig){var d=document.createElement("div");d.className="msg";d.textContent=t;if(sig){var g=document.createElement("div");g.dir="ltr";g.style.cssText="margin-top:10px;font-weight:800;color:var(--red);text-align:left";g.textContent="— "+sig;d.appendChild(g)}var s=document.createElement("small");s.textContent=meta;d.appendChild(s);return d}
+function fmt(t){try{return new Date(t).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})}catch(e){return ""}}
+function drawTo(){
+  var sel=$("to"),cur=sel.value;sel.textContent="";
+  Object.keys(accounts).filter(function(k){return me&&k!==me.id}).sort(function(a,b){return accounts[a].localeCompare(accounts[b])}).forEach(function(k){
+    var o=document.createElement("option");o.value=k;o.textContent="🎁 "+accounts[k];sel.appendChild(o)});
+  if(cur)sel.value=cur;
+  if(!sel.options.length){var o=document.createElement("option");o.textContent="مفيش حد تاني سجّل لسه";o.value="";sel.appendChild(o)}
+}
+
+$("send").onclick=async function(){
+  $("sok").textContent="";$("serr").textContent="";
+  var to=$("to").value,t=$("txt").value.trim();
+  if(!to){$("serr").textContent="اختار حد تبعتله.";return}
+  if(!t){$("serr").textContent="اكتب رسالة الأول.";return}
+  try{
+    var ts=Date.now(),id=rid();
+    var sg=$("sig").value;
+    await db.doc("messages/"+id).set({toId:to,text:t,sig:sg,ts:ts});
+    try{var L=JSON.parse(localStorage.getItem("ss_sent_"+me.id)||"[]");L.push({toName:accounts[to]||"",text:t,sig:sg,ts:ts});localStorage.setItem("ss_sent_"+me.id,JSON.stringify(L));drawSent()}catch(e){}
+    $("txt").value="";$("sok").textContent="اتبعتت! محدش هيعرف إنك انت 🤫🎄";
+  }catch(e){$("serr").textContent="الرسالة ماتبعتتش، جرب تاني."}
+};
+
+document.querySelectorAll("[data-v]").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll("[data-v]").forEach(function(x){x.classList.toggle("on",x===b)});
+  ["send","inbox","sent","pw"].forEach(function(v){$("v-"+v).classList.toggle("hide",v!==b.dataset.v)})}});
+
+$("chg").onclick=async function(){
+  $("pok").textContent="";$("perr").textContent="";
+  var o=$("op").value,n=$("np").value;
+  if(n.length<4){$("perr").textContent="الباسوورد الجديد 4 حروف على الأقل.";return}
+  try{
+    var ref=db.doc("accounts/"+me.id),d=(await ref.get()).data();
+    if(await hash(d.salt,me.name,o)!==d.hash){$("perr").textContent="الباسوورد الحالي غلط.";return}
+    var salt=rid();
+    await ref.update({salt:salt,hash:await hash(salt,me.name,n)});
+    $("op").value="";$("np").value="";$("pok").textContent="اتغيّر الباسوورد ✅";
+  }catch(e){$("perr").textContent="حصلت مشكلة، جرب تاني."}
+};
+
+$("out").onclick=function(){
+  unsubs.forEach(function(u){try{u()}catch(e){}});unsubs=[];me=null;
+  try{sessionStorage.removeItem("ss_me")}catch(e){}
+  $("app").classList.add("hide");$("auth").classList.remove("hide");$("p").value=""
+};
+
+(async function init(){
+  try{
+    var fs=getFirestore(initializeApp(firebaseConfig));
+    db={doc:function(p){var r=fDoc(fs,p);return{get:async function(){var x=await getDoc(r);return{exists:x.exists(),data:function(){return x.data()}}},set:function(d){return setDoc(r,d)},update:function(d){return updateDoc(r,d)}}},
+    collection:function(p){var c=fCol(fs,p);function mk(q){return{where:function(f,o,v){return mk(query(c,fWhere(f,o,v)))},onSnapshot:function(cb){return fSnap(q,function(x){cb({docs:x.docs.map(function(d){return{id:d.id,data:function(){return d.data()}}})})})}}}return mk(c)}};
+  }catch(e){}
+  try{var s=sessionStorage.getItem("ss_me");if(s&&db)enter(s)}catch(e){}
+})();
+})();
+</script>
+</body>
+</html>
